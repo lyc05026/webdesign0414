@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DINO</title>
+
+<style>
+:root{
+  --bg:#F0F4F0;
+  --text:#1B3022;
+  --accent:#7ED957;
+  --accent2:#F79834;
+}
+body{margin:0;font-family:Pretendard;background:var(--bg);color:var(--text)}
+
+header{height:100vh;background:#1B3022;color:#fff;display:flex;flex-direction:column}
+.topbar{display:flex;justify-content:space-between;padding:20px 40px}
+.nav{display:flex;gap:30px}
+
+.nav > div{
+  cursor:pointer;
+  padding:6px 12px;
+  border-radius:6px;
+  transition:.2s;
+}
+.nav > div:hover{color:var(--accent)}
+.nav > div.active{color:var(--accent2)}
+
+.nav-item{position:relative}
+
+.dropdown{
+  position:absolute;
+  top:35px;
+  left:0;
+  background:#fff;
+  color:#000;
+  padding:10px;
+  border-radius:10px;
+  display:none;
+  flex-direction:column;
+  gap:8px;
+  min-width:100px;
+}
+.nav-item:hover .dropdown{display:flex}
+
+.dropdown div{
+  padding:6px 10px;
+  border-radius:6px;
+  text-align:center;
+}
+.dropdown div:hover{
+  background:var(--accent);
+  color:#1B3022;
+}
+
+.hero{flex:1;display:flex;justify-content:center;align-items:center;flex-direction:column}
+.hero h1{font-size:90px;margin:0}
+
+/* 애니메이션 */
+.fade-up{
+  opacity:0;
+  transform:translateY(40px);
+  transition:all 0.8s ease;
+}
+.fade-up.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+.timeline-section{text-align:center;padding:80px 20px}
+.timeline-labels,.timeline-years{
+  width:80%;margin:0 auto;display:flex;justify-content:space-between
+}
+.timeline-bar{width:80%;height:25px;margin:10px auto;display:flex;border-radius:20px;overflow:hidden}
+.t1{flex:2;background:#9cc26b}
+.t2{flex:3;background:#6f9155}
+.t3{flex:4;background:#a74a4a}
+
+.section{padding:140px 60px 60px}
+.section::before{
+  content:'';display:block;width:60%;height:1px;
+  background:#ddd;margin:0 auto 60px;
+}
+
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+.card{background:#fff;padding:12px;border-radius:10px;text-align:center}
+.thumb{height:80px;background:#eee}
+
+.type-box,.habitat{
+  height:26px;display:flex;align-items:center;justify-content:center;
+  padding:0 10px;border-radius:6px;font-size:12px;
+}
+.herb-box{background:rgba(126,217,87,0.2)}
+.carn-box{background:rgba(247,152,52,0.2)}
+.omni-box{background:rgba(139,107,214,0.2)}
+
+.habitat{color:#fff}
+.land{background:#6b8e23}
+.sea{background:#3aa6d0}
+.sky{background:#b58be3}
+
+#herb-section,#carn-section,#omni-section{margin-bottom:100px}
+
+.map-box{
+  position:relative;width:80%;height:400px;margin:40px auto;
+  background:#e0e0e0;border-radius:12px;
+}
+
+.marker{
+  position:absolute;width:14px;height:14px;
+  background:var(--accent2);
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+}
+
+.tooltip{
+  position:absolute;
+  left:20px;
+  top:50%;
+  transform:translateY(-50%);
+  background:#1B3022;
+  color:#fff;
+  padding:10px 16px;
+  border-radius:12px;
+  font-size:13px;
+  white-space:nowrap;
+  display:none;
+}
+.tooltip::after{
+  content:'';
+  position:absolute;
+  left:-6px;
+  top:50%;
+  transform:translateY(-50%);
+  border-right:8px solid #1B3022;
+  border-top:6px solid transparent;
+  border-bottom:6px solid transparent;
+}
+.marker:hover .tooltip{
+  display:block;
+}
+
+.compare-wrap{
+  width:80%;
+  margin:60px auto;
+}
+.compare-shape{
+  width:100%;
+  height:200px;
+  background:var(--accent);
+  clip-path:polygon(0% 80%, 100% 0%, 100% 100%, 0% 100%);
+  border-radius:8px;
+}
+
+.arrow{
+  margin-top:30px;
+  position:relative;
+  height:4px;
+  background:var(--text);
+}
+.arrow::after{
+  content:'';
+  position:absolute;
+  right:0;
+  top:-6px;
+  border-left:12px solid var(--text);
+  border-top:8px solid transparent;
+  border-bottom:8px solid transparent;
+}
+
+/* 발자국 */
+#footprints{position:fixed;top:0;left:0;pointer-events:none}
+.footprint{
+  position:absolute;width:20px;height:20px;
+  background:#000;border-radius:50%;opacity:.4;
+  animation:fade 1.5s forwards
+}
+@keyframes fade{0%{opacity:.4}100%{opacity:0}}
+
+/* K-Pg 섹션 */
+.kpg{
+  height:100vh;
+  background:
+  linear-gradient(rgba(27,48,34,.75),rgba(247,152,52,.65)),
+  url("https://images.unsplash.com/photo-1526779259212-756e9fca73d1?q=80&w=2070") center/cover;
+  color:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:40px;
+}
+
+.kpg h2{
+  color:var(--accent2);
+  font-size:48px;
+}
+
+.kpg p{
+  max-width:800px;
+  margin:20px auto;
+  line-height:1.8;
+}
+
+.highlight{
+  color:#ffd27a;
+  font-weight:600;
+}
+</style>
+</head>
+
+<body>
+
+<div id="footprints"></div>
+
+<header>
+<div class="topbar">
+<div>DINO</div>
+
+<div class="nav">
+<div class="nav-item" onclick="scrollToSection('herb-section'); setActive(this)">도감
+<div class="dropdown">
+<div onclick="scrollToSection('herb-section')">초식</div>
+<div onclick="scrollToSection('carn-section')">육식</div>
+<div onclick="scrollToSection('omni-section')">잡식</div>
+</div>
+</div>
+
+<div onclick="scrollToSection('fossil-section'); setActive(this)">화석</div>
+<div onclick="scrollToSection('era-section'); setActive(this)">시대</div>
+<div onclick="scrollToSection('compare-section'); setActive(this)">비교</div>
+</div>
+</div>
+
+<div class="hero">
+<h1>공룡</h1>
+<p>약 2억 3천만 년 전부터 6,600만 년 전까지 존재</p>
+</div>
+</header>
+
+<section class="timeline-section fade-up">
+<h2>중생대 연대기</h2>
+
+<div class="timeline-labels">
+<span>트라이아스기</span>
+<span>쥐라기</span>
+<span>백악기</span>
+</div>
+
+<div class="timeline-years">
+<span>2.5억년 전</span>
+<span>2억년 전</span>
+<span>1.45억년 전</span>
+<span>6600만년 전</span>
+</div>
+
+<div class="timeline-bar">
+<div class="t1"></div>
+<div class="t2"></div>
+<div class="t3"></div>
+</div>
+
+</section>
+
+<section class="section fade-up">
+
+<h2 style="text-align:center;font-size:40px">공룡 도감</h2>
+
+<div id="herb-section">
+<h3>초식</h3>
+<div class="grid" id="herb"></div>
+</div>
+
+<div id="carn-section">
+<h3>육식</h3>
+<div class="grid" id="carn"></div>
+</div>
+
+<div id="omni-section">
+<h3>잡식</h3>
+<div class="grid" id="omni"></div>
+</div>
+
+</section>
+
+<section class="section fade-up" id="fossil-section">
+
+<h2 style="text-align:center;font-size:40px">화석 지도</h2>
+
+<div class="map-box">
+
+<div class="marker" style="top:60%;left:40%">
+<div class="tooltip">경남 고성 - 공룡 발자국 화석</div>
+</div>
+
+<div class="marker" style="top:65%;left:50%">
+<div class="tooltip">전남 해남 - 익룡 화석</div>
+</div>
+
+</div>
+
+</section>
+
+<section class="section fade-up" id="compare-section">
+
+<h2 style="text-align:center;font-size:40px">공룡 크기 비교</h2>
+
+<div class="compare-wrap">
+
+<div class="compare-shape"></div>
+
+<div class="arrow"></div>
+
+</div>
+
+</section>
+
+
+<!-- 추가된 K-Pg 멸종 섹션 -->
+<section class="kpg fade-up">
+
+<div>
+
+<h2>그들은 왜 사라졌는가? (K-Pg 대멸종)</h2>
+
+<p>
+약 6,600만 년 전, 백악기 말.
+직경 10~15km에 달하는 거대한 소행성이
+현재의 멕시코 유카탄 반도 칙술루브(Chicxulub) 지역에 떨어졌습니다.
+</p>
+
+<p>
+충돌의 여파로 전 지구적인 지진과 쓰나미가 발생했고,
+대기 중으로 솟구친 엄청난 양의 먼지와 황산염 에어로졸이 태양빛을 차단했습니다.
+수년간 지속된 '핵겨울' 상태로 인해 광합성이 멈추고 식물이 고사하면서
+초식 공룡이 굶어 죽고 이어 육식 공룡이 멸종하는 먹이사슬의 붕괴가 일어났습니다.
+</p>
+
+<p class="highlight">
+하지만 모든 공룡이 사라진 것은 아닙니다.
+깃털을 달고 하늘을 날아올랐던 소형 수각류 공룡들은 살아남아
+오늘날의 새(조류)가 되어 여전히 우리 곁에서 숨 쉬고 있습니다.
+</p>
+
+</div>
+
+</section>
+
+
+<script>
+
+function setActive(el){
+document.querySelectorAll('.nav > div').forEach(e=>e.classList.remove('active'));
+el.classList.add('active');
+}
+
+function create(id,label,cls){
+
+const container=document.getElementById(id);
+const habitats=["land","sea","sky"];
+
+for(let i=1;i<=10;i++){
+
+let h=habitats[i%3];
+
+let card=document.createElement("div");
+
+card.className="card";
+
+card.innerHTML=`
+
+<div class="thumb">공룡</div>
+
+<p>${label} ${i}</p>
+
+<div style="display:flex;gap:6px;justify-content:center">
+
+<span class="type-box ${cls}">${label}</span>
+
+<span class="habitat ${h}">
+
+${h==="land"?"육지":h==="sea"?"해양":"비행"}
+
+</span>
+
+</div>
+
+`;
+
+container.appendChild(card);
+
+}
+
+}
+
+create("herb","초식","herb-box");
+create("carn","육식","carn-box");
+create("omni","잡식","omni-box");
+
+
+function scrollToSection(id){
+
+const el=document.getElementById(id);
+
+window.scrollTo({
+top:el.offsetTop-80,
+behavior:'smooth'
+});
+
+}
+
+
+const observer = new IntersectionObserver((entries)=>{
+
+entries.forEach(entry=>{
+
+if(entry.isIntersecting){
+
+entry.target.classList.add('show');
+
+}
+
+});
+
+});
+
+document.querySelectorAll('.fade-up').forEach(el=>{
+
+observer.observe(el);
+
+});
+
+
+document.addEventListener('mousemove',(e)=>{
+
+if(window.scrollY < window.innerHeight){
+
+const f=document.createElement('div');
+
+f.className='footprint';
+
+f.style.left=e.pageX+'px';
+
+f.style.top=e.pageY+'px';
+
+document.body.appendChild(f);
+
+setTimeout(()=>f.remove(),1000);
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
